@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma Valentine 💗</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      animation: {
+        fadeUp: "fadeUp 1.2s ease-out forwards",
+        floatSlow: "floatSlow 6s ease-in-out infinite",
+        heartbeat: "heartbeat 1.5s ease-in-out infinite",
+        sparkle: "sparkle 2s ease-in-out infinite",
+        slideIn: "slideIn 0.8s ease-out forwards",
+        pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        wiggle: "wiggle 0.5s ease-in-out",
+      },
+      keyframes: {
+        fadeUp: {
+          "0%": { opacity: 0, transform: "translateY(30px) scale(0.9)" },
+          "100%": { opacity: 1, transform: "translateY(0) scale(1)" },
+        },
+        floatSlow: {
+          "0%,100%": { transform: "translateY(0) rotate(0deg)" },
+          "50%": { transform: "translateY(-15px) rotate(5deg)" },
+        },
+        heartbeat: {
+          "0%, 100%": { transform: "scale(1)" },
+          "25%": { transform: "scale(1.1)" },
+          "50%": { transform: "scale(1)" },
+        },
+        sparkle: {
+          "0%, 100%": { opacity: 0.3, transform: "scale(0.8)" },
+          "50%": { opacity: 1, transform: "scale(1.2)" },
+        },
+        slideIn: {
+          "0%": { transform: "translateX(-100%) rotate(-10deg)", opacity: 0 },
+          "100%": { transform: "translateX(0) rotate(0deg)", opacity: 1 },
+        },
+        wiggle: {
+          "0%, 100%": { transform: "rotate(0deg)" },
+          "25%": { transform: "rotate(-10deg)" },
+          "75%": { transform: "rotate(10deg)" },
+        },
+      },
+    },
+  },
+};
+</script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+  
+  body {
+    font-family: 'Quicksand', sans-serif;
+  }
+
+  /* Heart-shaped clipping */
+  .heart-clip {
+    position: relative;
+    width: 112px;
+    height: 112px;
+  }
+
+  .heart-clip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: polygon(
+      50% 15%,
+      61% 6%, 75% 6%, 85% 15%, 90% 28%,
+      90% 42%, 82% 56%, 70% 68%, 50% 85%,
+      30% 68%, 18% 56%, 10% 42%,
+      10% 28%, 15% 15%, 25% 6%, 39% 6%
+    );
+    filter: drop-shadow(0 4px 8px rgba(236, 72, 153, 0.3));
+  }
+
+  .heart-clip-large {
+    position: relative;
+    width: 180px;
+    height: 180px;
+  }
+
+  .heart-clip-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: polygon(
+      50% 15%,
+      61% 6%, 75% 6%, 85% 15%, 90% 28%,
+      90% 42%, 82% 56%, 70% 68%, 50% 85%,
+      30% 68%, 18% 56%, 10% 42%,
+      10% 28%, 15% 15%, 25% 6%, 39% 6%
+    );
+    filter: drop-shadow(0 8px 16px rgba(236, 72, 153, 0.4));
+  }
+
+  .heart-particle {
+    position: absolute;
+    font-size: 20px;
+    animation: float-heart 4s ease-in infinite;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  @keyframes float-heart {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: white;
+    border-radius: 50%;
+    animation: sparkle-float 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes sparkle-float {
+    0%, 100% {
+      transform: translateY(0) scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: translateY(-20px) scale(1);
+      opacity: 1;
+    }
+  }
+
+  .glow-btn {
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+  }
+
+  .glow-btn:hover {
+    box-shadow: 0 0 30px rgba(236, 72, 153, 0.8);
+  }
+</style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-rose-200 to-pink-300 flex items-center justify-center overflow-hidden relative">
+
+<!-- 🌸 ANIMATED BACKGROUND BLOBS -->
+<div class="absolute -top-40 -left-40 w-96 h-96 bg-pink-400/40 rounded-full blur-3xl animate-floatSlow"></div>
+<div class="absolute bottom-0 -right-40 w-96 h-96 bg-rose-400/40 rounded-full blur-3xl animate-floatSlow" style="animation-delay: 1s;"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-300/30 rounded-full blur-3xl animate-floatSlow" style="animation-delay: 2s;"></div>
+
+<!-- ✨ SPARKLES CONTAINER -->
+<div id="sparkles-container" class="absolute inset-0 pointer-events-none"></div>
+
+<!-- 💌 POPUP -->
+<div id="popup" class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-md z-50 overflow-y-auto p-4">
+  <div class="bg-white/80 backdrop-blur-xl rounded-3xl p-10 w-11/12 max-w-lg shadow-2xl animate-fadeUp border-2 border-pink-200 my-8">
+    <div class="text-6xl text-center mb-6 animate-heartbeat">💕</div>
+    <h2 class="text-3xl font-bold text-gray-800 text-center mb-3">
+      Bienvenue !
+    </h2>
+    <p class="text-gray-600 text-center mb-6">
+      Personnalisez votre message d'amour
+    </p>
+    <input id="nameInput" type="text" placeholder="Ton prénom..."
+      class="w-full px-6 py-4 rounded-2xl border-2 border-pink-300 focus:outline-none focus:ring-4 focus:ring-pink-400/50 focus:border-pink-400 text-center text-lg mb-6 bg-white/90 transition-all duration-300">
+    
+    <!-- Photo Upload Section for Both Partners -->
+    <div class="mb-6">
+      <label class="block text-gray-600 text-center mb-4 font-semibold text-lg">
+        Ajoutez vos photos (optionnel) 💑
+      </label>
+      
+      <!-- Grid for two photos -->
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <!-- Photo 1 -->
+        <div class="text-center">
+          <p class="text-sm text-gray-600 mb-2 font-medium">Toi 💖</p>
+          <input id="photo1Input" type="file" accept="image/*" class="hidden">
+          <button onclick="document.getElementById('photo1Input').click()" type="button"
+            class="w-full py-3 rounded-2xl border-2 border-pink-300 bg-white/90 text-gray-700 text-sm font-semibold hover:bg-pink-50 transition-all duration-300">
+            <span id="photo1Label">📸 Photo 1</span>
+          </button>
+          <div id="photo1Preview" class="hidden mt-3 relative">
+            <div class="heart-clip mx-auto">
+              <img id="preview1Image" class="w-28 h-28 object-cover">
+            </div>
+            <button onclick="removePhoto1()" type="button"
+              class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all shadow-lg text-xs">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="text-center">
+          <p class="text-sm text-gray-600 mb-2 font-medium">Ton/ta Valentine 💝</p>
+          <input id="photo2Input" type="file" accept="image/*" class="hidden">
+          <button onclick="document.getElementById('photo2Input').click()" type="button"
+            class="w-full py-3 rounded-2xl border-2 border-pink-300 bg-white/90 text-gray-700 text-sm font-semibold hover:bg-pink-50 transition-all duration-300">
+            <span id="photo2Label">📸 Photo 2</span>
+          </button>
+          <div id="photo2Preview" class="hidden mt-3 relative">
+            <div class="heart-clip mx-auto">
+              <img id="preview2Image" class="w-28 h-28 object-cover">
+            </div>
+            <button onclick="removePhoto2()" type="button"
+              class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-all shadow-lg text-xs">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="start()"
+      class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-lg hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl glow-btn">
+      Continuer 💗
+    </button>
+  </div>
+</div>
+
+<!-- 💖 MAIN -->
+<div class="text-center relative z-10 px-4">
+  <!-- Photos Display - Two hearts side by side -->
+  <div id="mainPhotos" class="hidden mb-10 animate-fadeUp">
+    <div class="flex items-center justify-center gap-6 flex-wrap">
+      <!-- Photo 1 (Heart shaped) -->
+      <div id="mainPhoto1Container" class="hidden">
+        <div class="heart-clip-large mx-auto transform hover:scale-110 transition-transform duration-300">
+          <img id="mainPhoto1Image" class="animate-heartbeat">
+        </div>
+        <p class="text-pink-600 font-semibold mt-3 text-lg">Toi 💖</p>
+      </div>
+      
+      <!-- Heart emoji connector -->
+      <div id="heartConnector" class="hidden text-5xl animate-pulse">
+        💕
+      </div>
+      
+      <!-- Photo 2 (Heart shaped) -->
+      <div id="mainPhoto2Container" class="hidden">
+        <div class="heart-clip-large mx-auto transform hover:scale-110 transition-transform duration-300">
+          <img id="mainPhoto2Image" class="animate-heartbeat" style="animation-delay: 0.3s;">
+        </div>
+        <p class="text-rose-600 font-semibold mt-3 text-lg">Ta Valentine 💝</p>
+      </div>
+    </div>
+  </div>
+
+  <h1 id="title"
+    class="hidden text-3xl md:text-6xl font-bold text-gray-800 mb-20 animate-fadeUp">
+    <span id="name" class="bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent"></span>, veux-tu être ma Valentine ? 💘
+  </h1>
+
+  <div class="relative h-48 md:h-56">
+    <button id="yes"
+      class="hidden absolute left-1/2 -translate-x-[130%] px-12 py-6 rounded-full text-2xl font-bold text-white
+      bg-gradient-to-r from-pink-500 to-rose-500 shadow-2xl
+      transition-all duration-500 ease-out hover:scale-125 glow-btn animate-slideIn">
+      Oui 💞
+    </button>
+
+    <button id="no"
+      class="hidden absolute left-1/2 translate-x-[30%] px-12 py-6 rounded-full text-2xl font-bold
+      bg-white text-gray-700 shadow-xl transition-all duration-300 ease-out hover:scale-105"
+      style="animation: slideIn 0.8s ease-out 0.3s forwards; opacity: 0;">
+      Non 🙃
+    </button>
+  </div>
+
+  <!-- Emoji reaction display -->
+  <div id="emoji-reaction" class="hidden mt-12 text-6xl animate-heartbeat"></div>
+</div>
+
+<!-- 🎉 SUCCESS -->
+<div id="success" class="hidden fixed inset-0 bg-gradient-to-br from-pink-500/90 to-rose-500/90 backdrop-blur-sm flex flex-col items-center justify-center z-40 overflow-y-auto p-4">
+  <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-12 shadow-2xl animate-fadeUp text-center max-w-2xl border-4 border-white my-8">
+    <div class="text-8xl mb-6 animate-heartbeat">💗</div>
+    
+    <!-- Photos in success message (heart shaped) -->
+    <div id="successPhotos" class="hidden mb-8">
+      <div class="flex items-center justify-center gap-8 flex-wrap">
+        <!-- Photo 1 -->
+        <div id="successPhoto1Container" class="hidden">
+          <div class="heart-clip-large mx-auto transform hover:scale-110 transition-transform duration-300">
+            <img id="successPhoto1Image" class="animate-heartbeat">
+          </div>
+        </div>
+        
+        <!-- Double hearts connector -->
+        <div id="successHeartConnector" class="hidden text-6xl">
+          💕💝
+        </div>
+        
+        <!-- Photo 2 -->
+        <div id="successPhoto2Container" class="hidden">
+          <div class="heart-clip-large mx-auto transform hover:scale-110 transition-transform duration-300">
+            <img  src="VAL.jpg" id="successPhoto2Image"  class="animate-heartbeat" style="animation-delay: 0.3s;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <img src="https://media.giphy.com/media/u8u0R51ND9L2/giphy.gif" class="w-72 mx-auto mb-8 rounded-2xl shadow-lg"> -->
+    <h2 class="text-4xl md:text-5xl font-black bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-4">
+      Tu m'as rendu trop heureux !
+    </h2>
+    <p class="text-xl text-gray-700 font-semibold">
+      Je t'aime <span id="success-name" class="text-pink-600"></span> 💕
+    </p>
+  </div>
+</div>
+
+<script>
+const popup = document.getElementById("popup");
+const title = document.getElementById("title");
+const nameSpan = document.getElementById("name");
+const successNameSpan = document.getElementById("success-name");
+const input = document.getElementById("nameInput");
+
+// Photo inputs
+const photo1Input = document.getElementById("photo1Input");
+const photo2Input = document.getElementById("photo2Input");
+const photo1Label = document.getElementById("photo1Label");
+const photo2Label = document.getElementById("photo2Label");
+const photo1Preview = document.getElementById("photo1Preview");
+const photo2Preview = document.getElementById("photo2Preview");
+const preview1Image = document.getElementById("preview1Image");
+const preview2Image = document.getElementById("preview2Image");
+
+// Main page photos
+const mainPhotos = document.getElementById("mainPhotos");
+const mainPhoto1Container = document.getElementById("mainPhoto1Container");
+const mainPhoto2Container = document.getElementById("mainPhoto2Container");
+const mainPhoto1Image = document.getElementById("mainPhoto1Image");
+const mainPhoto2Image = document.getElementById("mainPhoto2Image");
+const heartConnector = document.getElementById("heartConnector");
+
+// Success page photos
+const successPhotos = document.getElementById("successPhotos");
+const successPhoto1Container = document.getElementById("successPhoto1Container");
+const successPhoto2Container = document.getElementById("successPhoto2Container");
+const successPhoto1Image = document.getElementById("successPhoto1Image");
+const successPhoto2Image = document.getElementById("successPhoto2Image");
+const successHeartConnector = document.getElementById("successHeartConnector");
+
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const success = document.getElementById("success");
+const emojiReaction = document.getElementById("emoji-reaction");
+
+let noClickCount = 0;
+let photo1URL = null;
+let photo2URL = null;
+const noMessages = ["Tu es sûr(e) ? 😢", "Allez... 🥺", "S'il te plaît ! 💔", "Juste un oui... 🙏"];
+
+// Handle photo 1 upload
+photo1Input.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      photo1URL = e.target.result;
+      preview1Image.src = photo1URL;
+      photo1Preview.classList.remove('hidden');
+      photo1Preview.classList.add('animate-fadeUp');
+      photo1Label.textContent = '✓ Photo 1';
+      photo1Label.parentElement.classList.add('border-pink-500', 'bg-pink-50');
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Handle photo 2 upload
+photo2Input.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      photo2URL = e.target.result;
+      preview2Image.src = photo2URL;
+      photo2Preview.classList.remove('hidden');
+      photo2Preview.classList.add('animate-fadeUp');
+      photo2Label.textContent = '✓ Photo 2';
+      photo2Label.parentElement.classList.add('border-pink-500', 'bg-pink-50');
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Remove photo 1
+function removePhoto1() {
+  photo1URL = null;
+  photo1Input.value = '';
+  photo1Preview.classList.add('hidden');
+  photo1Label.textContent = '📸 Photo 1';
+  photo1Label.parentElement.classList.remove('border-pink-500', 'bg-pink-50');
+}
+
+// Remove photo 2
+function removePhoto2() {
+  photo2URL = null;
+  photo2Input.value = '';
+  photo2Preview.classList.add('hidden');
+  photo2Label.textContent = '📸 Photo 2';
+  photo2Label.parentElement.classList.remove('border-pink-500', 'bg-pink-50');
+}
+
+// Create floating hearts in background
+function createHeart() {
+  const heart = document.createElement('div');
+  heart.className = 'heart-particle';
+  heart.textContent = ['💕', '💖', '💗', '💘', '💝'][Math.floor(Math.random() * 5)];
+  heart.style.left = Math.random() * 100 + '%';
+  heart.style.animationDelay = Math.random() * 2 + 's';
+  heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+  document.body.appendChild(heart);
+  
+  setTimeout(() => heart.remove(), 5000);
+}
+
+// Create sparkles around buttons
+function createSparkle(x, y) {
+  const sparkle = document.createElement('div');
+  sparkle.className = 'sparkle';
+  sparkle.style.left = x + 'px';
+  sparkle.style.top = y + 'px';
+  sparkle.style.animationDelay = Math.random() * 0.5 + 's';
+  document.getElementById('sparkles-container').appendChild(sparkle);
+  
+  setTimeout(() => sparkle.remove(), 3000);
+}
+
+// Generate sparkles periodically
+setInterval(() => {
+  if (!popup.style.display || popup.style.display !== 'none') return;
+  for (let i = 0; i < 3; i++) {
+    createSparkle(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+  }
+}, 800);
+
+// Generate hearts periodically
+setInterval(createHeart, 1500);
+
+function start() {
+  if (!input.value.trim()) {
+    input.classList.add('animate-wiggle');
+    setTimeout(() => input.classList.remove('animate-wiggle'), 500);
+    return;
+  }
+  
+  popup.style.opacity = '0';
+  popup.style.transition = 'opacity 0.5s ease-out';
+  
+  setTimeout(() => {
+    popup.style.display = "none";
+    nameSpan.textContent = input.value;
+    successNameSpan.textContent = input.value;
+    
+    // Display photos if uploaded
+    let hasPhotos = false;
+    
+    if (photo1URL) {
+      mainPhoto1Image.src = photo1URL;
+      mainPhoto1Container.classList.remove('hidden');
+      successPhoto1Image.src = photo1URL;
+      successPhoto1Container.classList.remove('hidden');
+      hasPhotos = true;
+    }
+    
+    if (photo2URL) {
+      mainPhoto2Image.src = photo2URL;
+      mainPhoto2Container.classList.remove('hidden');
+      successPhoto2Image.src = photo2URL;
+      successPhoto2Container.classList.remove('hidden');
+      hasPhotos = true;
+    }
+    
+    if (hasPhotos) {
+      mainPhotos.classList.remove('hidden');
+      successPhotos.classList.remove('hidden');
+      
+      // Show heart connector if both photos are present
+      if (photo1URL && photo2URL) {
+        heartConnector.classList.remove('hidden');
+        successHeartConnector.classList.remove('hidden');
+      }
+    }
+    
+    title.classList.remove("hidden");
+    yes.classList.remove("hidden");
+    no.classList.remove("hidden");
+    
+    // Create celebration hearts
+    for (let i = 0; i < 10; i++) {
+      setTimeout(createHeart, i * 200);
+    }
+  }, 500);
+}
+
+function moveNo() {
+  noClickCount++;
+  
+  const maxX = window.innerWidth - 200;
+  const maxY = window.innerHeight - 100;
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+  
+  no.style.position = 'fixed';
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+  no.classList.add('animate-wiggle');
+  
+  // Change button text based on clicks
+  if (noClickCount <= noMessages.length) {
+    no.textContent = noMessages[noClickCount - 1] || "Non 🙃";
+  }
+  
+  // Make Yes button bigger each time
+  const yesScale = 1 + (noClickCount * 0.15);
+  yes.style.transform = `scale(${yesScale})`;
+  
+  // Show sad emoji
+  emojiReaction.textContent = ['😢', '😭', '💔', '🥺'][Math.min(noClickCount - 1, 3)];
+  emojiReaction.classList.remove('hidden');
+  
+  setTimeout(() => {
+    no.classList.remove('animate-wiggle');
+  }, 500);
+  
+  // Create hearts at click position
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => createHeart(), i * 100);
+  }
+}
+
+no.addEventListener("mouseenter", moveNo);
+no.addEventListener("touchstart", moveNo);
+no.addEventListener("click", (e) => {
+  e.preventDefault();
+  moveNo();
+});
+
+yes.addEventListener("click", () => {
+  // Hide everything with fade
+  title.style.opacity = '0';
+  yes.style.opacity = '0';
+  no.style.opacity = '0';
+  emojiReaction.style.opacity = '0';
+  mainPhotos.style.opacity = '0';
+  
+  setTimeout(() => {
+    title.style.display = "none";
+    yes.style.display = "none";
+    no.style.display = "none";
+    emojiReaction.style.display = "none";
+    mainPhotos.style.display = "none";
+    success.classList.remove("hidden");
+    
+    // Create massive heart celebration
+    for (let i = 0; i < 30; i++) {
+      setTimeout(createHeart, i * 100);
+    }
+  }, 500);
+});
+
+yes.addEventListener("mouseenter", () => {
+  emojiReaction.textContent = '😍';
+  emojiReaction.classList.remove('hidden');
+});
+
+input.addEventListener("keypress", e => {
+  if (e.key === "Enter") start();
+});
+
+// Add hover effects with sparkles
+yes.addEventListener("mouseenter", (e) => {
+  const rect = yes.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      createSparkle(
+        rect.left + Math.random() * rect.width,
+        rect.top + Math.random() * rect.height
+      );
+    }, i * 100);
+  }
+});
+
+// Initial hearts on page load
+window.addEventListener('load', () => {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(createHeart, i * 300);
+  }
+});
+</script>
+
+</body>
+</html>
